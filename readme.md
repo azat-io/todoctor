@@ -1,22 +1,26 @@
 # Todoctor
 
-<picture>
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-light.webp"
-    media="(prefers-color-scheme: light)"
-  />
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-dark.webp"
-    media="(prefers-color-scheme: dark)"
-  />
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-light.webp#gh-light-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-light.webp"
     alt="Todoctor Logo"
     align="right"
-    height="160"
     width="160"
   />
-</picture>
+</a>
+
+<!-- npm:exclude:start -->
+
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-dark.webp#gh-dark-mode-only">
+  <img
+    src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-dark.webp"
+    alt="Todoctor Logo"
+    align="right"
+    width="160"
+  />
+</a>
+
+<!-- npm:exclude:end -->
 
 [![Version](https://img.shields.io/npm/v/todoctor.svg?color=2c7f50&labelColor=353c3c)](https://npmjs.com/package/todoctor)
 [![GitHub License](https://img.shields.io/badge/license-MIT-232428.svg?color=2c7f50&labelColor=353c3c)](https://github.com/azat-io/todoctor/blob/main/license)
@@ -69,21 +73,25 @@ resolved, or modified across the project's history.
 
 This helps you track the technical debt and maintenance progress at a glance.
 
-<picture>
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-light.webp"
-    media="(prefers-color-scheme: light)"
-  />
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-dark.webp"
-    media="(prefers-color-scheme: dark)"
-  />
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-light.webp#gh-light-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-light.webp"
     alt="Todoctor Graph Example"
     style="margin: 24px 0"
   />
-</picture>
+</a>
+
+<!-- npm:exclude:start -->
+
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-dark.webp#gh-dark-mode-only">
+  <img
+    src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-dark.webp"
+    alt="Todoctor Graph Example"
+    style="margin: 24px 0"
+  />
+</a>
+
+<!-- npm:exclude:end -->
 
 ### Additional Information
 
@@ -97,21 +105,25 @@ In addition to the graph, the tool provides insightful statistics, such as:
 These insights help you better understand the state of your codebase and
 prioritize refactoring efforts.
 
-<picture>
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-light.webp"
-    media="(prefers-color-scheme: light)"
-  />
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-dark.webp"
-    media="(prefers-color-scheme: dark)"
-  />
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-light.webp#gh-light-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-light.webp"
     alt="Todoctor Info Example"
     style="margin: 24px 0"
   />
-</picture>
+</a>
+
+<!-- npm:exclude:start -->
+
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-dark.webp#gh-dark-mode-only">
+  <img
+    src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-dark.webp"
+    alt="Todoctor Info Example"
+    style="margin: 24px 0"
+  />
+</a>
+
+<!-- npm:exclude:end -->
 
 ### List of Todos
 
@@ -122,21 +134,25 @@ The list includes the comment text, the file path, and additional metadata, such
 as line numbers and authorship information. This list helps you identify,
 review, and manage unresolved tasks more effectively.
 
-<picture>
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-light.webp"
-    media="(prefers-color-scheme: light)"
-  />
-  <source
-    srcset="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-dark.webp"
-    media="(prefers-color-scheme: dark)"
-  />
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-light.webp#gh-light-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-light.webp"
     alt="Todoctor List Example"
     style="margin: 24px 0"
   />
-</picture>
+</a>
+
+<!-- npm:exclude:start -->
+
+<a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-dark.webp#gh-dark-mode-only">
+  <img
+    src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-dark.webp"
+    alt="Todoctor List Example"
+    style="margin: 24px 0"
+  />
+</a>
+
+<!-- npm:exclude:end -->
 
 ## Options
 

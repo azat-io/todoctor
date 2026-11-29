@@ -67,7 +67,6 @@ await Promise.all(
         '  src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-light.webp"',
         '  alt="Todoctor Logo"',
         '  align="right"',
-        '  height="160"',
         '  width="160"',
         '/>',
         '',

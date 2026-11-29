@@ -201,6 +201,9 @@ jobs:
         shell: bash
         run: node ./scripts/version.js
 
+      - name: Prepare README for NPM
+        run: pnpm run ci:readme
+
       - name: Clear Package JSON
         run: pnpm run ci:clear
 

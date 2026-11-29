@@ -31,6 +31,7 @@
     "build:preview": "vite build",
     "ci:changelog": "changelogithub",
     "ci:clear": "clear-package-json package.json --output package.json",
+    "ci:readme": "node scripts/prepare-readme.ts",
     "docs:build": "DOCS=true vite build",
     "release": "pnpm release:check && pnpm release:version && pnpm release:prepare && pnpm release:git",
     "release:check": "pnpm test && pnpm run build",
