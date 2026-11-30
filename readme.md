@@ -9,8 +9,6 @@
   />
 </a>
 
-<!-- npm:exclude:start -->
-
 <a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-dark.webp#gh-dark-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/logo-dark.webp"
@@ -19,8 +17,6 @@
     width="160"
   />
 </a>
-
-<!-- npm:exclude:end -->
 
 [![Version](https://img.shields.io/npm/v/todoctor.svg?color=2c7f50&labelColor=353c3c)](https://npmjs.com/package/todoctor)
 [![GitHub License](https://img.shields.io/badge/license-MIT-232428.svg?color=2c7f50&labelColor=353c3c)](https://github.com/azat-io/todoctor/blob/main/license)
@@ -81,8 +77,6 @@ This helps you track the technical debt and maintenance progress at a glance.
   />
 </a>
 
-<!-- npm:exclude:start -->
-
 <a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-dark.webp#gh-dark-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/graph-dark.webp"
@@ -90,8 +84,6 @@ This helps you track the technical debt and maintenance progress at a glance.
     style="margin: 24px 0"
   />
 </a>
-
-<!-- npm:exclude:end -->
 
 ### Additional Information
 
@@ -113,8 +105,6 @@ prioritize refactoring efforts.
   />
 </a>
 
-<!-- npm:exclude:start -->
-
 <a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-dark.webp#gh-dark-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/info-dark.webp"
@@ -122,8 +112,6 @@ prioritize refactoring efforts.
     style="margin: 24px 0"
   />
 </a>
-
-<!-- npm:exclude:end -->
 
 ### List of Todos
 
@@ -142,8 +130,6 @@ review, and manage unresolved tasks more effectively.
   />
 </a>
 
-<!-- npm:exclude:start -->
-
 <a href="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-dark.webp#gh-dark-mode-only">
   <img
     src="https://raw.githubusercontent.com/azat-io/todoctor/main/assets/list-dark.webp"
@@ -151,8 +137,6 @@ review, and manage unresolved tasks more effectively.
     style="margin: 24px 0"
   />
 </a>
-
-<!-- npm:exclude:end -->
 
 ## Options
 
