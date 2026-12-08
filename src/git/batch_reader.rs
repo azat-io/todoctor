@@ -187,6 +187,7 @@ mod tests {
     #[tokio::test]
     async fn reads_versions_and_deletions_without_losing_framing() {
         let repo = Repository::new();
+        // cspell:disable-next-line
         let original = "// TODO: first\n\0const text = 'Привет';\r\n";
         std::fs::write(repo.0.join("file.ts"), original).unwrap();
         std::fs::write(repo.0.join("empty.ts"), "").unwrap();
