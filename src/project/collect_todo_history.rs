@@ -4,7 +4,7 @@ use crate::comments::{
 };
 use crate::git::{
     get_file_by_commit, get_files_list, get_history, get_last_commit_hash,
-    get_modified_files,
+    get_modified_files, GitBatchReader,
 };
 use crate::types::TodoHistory;
 use crate::utils::{add_missing_days, remove_duplicate_dates, to_str_refs};
@@ -44,6 +44,19 @@ pub async fn collect_todo_history(
     progress_bar.set_style(progress_style);
 
     let mut previous_commit_hash: Option<String> = get_last_commit_hash().await;
+    let mut batch_reader = None;
+    if history_len > 0 {
+        batch_reader = match GitBatchReader::new() {
+            Ok(reader) => Some(reader),
+            Err(error) => {
+                eprintln!(
+                    "Warning: Cannot start Git batch reader; using git show: {}",
+                    error
+                );
+                None
+            }
+        };
+    }
 
     for (commit_hash, date) in history.iter() {
         progress_bar.inc(1);
@@ -83,14 +96,13 @@ pub async fn collect_todo_history(
                 }
             };
 
-        let modified_files = supported_files.clone();
-
-        for file_path in &modified_files {
+        for file_path in &supported_files {
             let file_content_result =
-                get_file_by_commit(commit_hash, file_path).await;
+                read_history_file(&mut batch_reader, commit_hash, file_path)
+                    .await;
 
             match file_content_result {
-                Ok(file_content) => {
+                Ok(Some(file_content)) => {
                     let comments = get_comments(&file_content, file_path);
 
                     let todos: Vec<_> = comments
@@ -116,7 +128,7 @@ pub async fn collect_todo_history(
                         }
                     }
                 }
-                Err(_) => {
+                Ok(None) | Err(_) => {
                     let mut counts = todo_counts.lock().await;
                     counts.remove(file_path);
                 }
@@ -135,6 +147,12 @@ pub async fn collect_todo_history(
         previous_commit_hash = Some(commit_hash.clone());
     }
 
+    if let Some(reader) = batch_reader {
+        if let Err(error) = reader.close().await {
+            eprintln!("Warning: Failed to close Git batch reader: {}", error);
+        }
+    }
+
     progress_bar.finish_with_message("All commits processed!");
 
     let current_total = {
@@ -146,4 +164,55 @@ pub async fn collect_todo_history(
         add_missing_days(todo_history_data, months, current_total);
 
     todo_history_data
+}
+
+async fn read_history_file(
+    batch_reader: &mut Option<GitBatchReader>,
+    commit: &str,
+    path: &str,
+) -> Result<Option<String>, Box<dyn std::error::Error>> {
+    if let Some(reader) = batch_reader {
+        match reader.read_file(commit, path).await {
+            Ok(content) => return Ok(content),
+            Err(error) => {
+                // A failed request may leave the protocol out of sync. Drop
+                // (and kill) this child and use the original reader from now
+                // on, including on Git versions that do not support -Z.
+                eprintln!(
+                    "Warning: Git batch reader failed; using git show: {}",
+                    error
+                );
+                *batch_reader = None;
+            }
+        }
+    }
+
+    get_file_by_commit(commit, path).await.map(Some)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn falls_back_to_git_show_after_a_batch_error() {
+        let mut reader = Some(GitBatchReader::new().unwrap());
+        // A tree is not a source blob, so the batch reader rejects it. The
+        // fallback must still return the original `git show` result.
+        let expected = get_file_by_commit("HEAD", "src").await.unwrap();
+        assert_eq!(
+            read_history_file(&mut reader, "HEAD", "src").await.unwrap(),
+            Some(expected)
+        );
+        assert!(reader.is_none());
+
+        let expected = get_file_by_commit("HEAD", "Cargo.toml").await.unwrap();
+        assert_eq!(
+            read_history_file(&mut reader, "HEAD", "Cargo.toml")
+                .await
+                .unwrap(),
+            Some(expected)
+        );
+        assert!(reader.is_none());
+    }
 }

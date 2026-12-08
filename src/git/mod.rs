@@ -1,3 +1,4 @@
+pub use self::batch_reader::GitBatchReader;
 pub use self::check_git_repository::check_git_repository;
 pub use self::get_blame_data::get_blame_data;
 pub use self::get_file_by_commit::get_file_by_commit;
@@ -7,6 +8,7 @@ pub use self::get_last_commit_hash::get_last_commit_hash;
 pub use self::get_line_from_position::get_line_from_position;
 pub use self::get_modified_files::get_modified_files;
 
+pub mod batch_reader;
 pub mod check_git_repository;
 pub mod get_blame_data;
 pub mod get_file_by_commit;
