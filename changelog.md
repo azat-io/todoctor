@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.4.4
+
+[compare changes](https://github.com/azat-io/todoctor/compare/v1.4.3...v1.4.4)
+
+### 🏎 Performance Improvements
+
+- Batch historical git object reads
+  ([50b3226](https://github.com/azat-io/todoctor/commit/50b3226))
+
+### 🐞 Bug Fixes
+
+- Keep git batch reader in sync on non-text objects
+  ([3e4c825](https://github.com/azat-io/todoctor/commit/3e4c825))
+
+### ❤️ Contributors
+
+- Azat S. ([@azat-io](https://github.com/azat-io))
+- Mikhail Baev ([@baevm](https://github.com/baevm))
+
 ## v1.4.3
 
 [compare changes](https://github.com/azat-io/todoctor/compare/v1.4.2...v1.4.3)
