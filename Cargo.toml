@@ -12,11 +12,11 @@ futures = "0.3.34"
 indicatif = "0.18.6"
 lazy_static = "1.5.1"
 open = "5.4.5"
-oxc = "0.160.0"
+oxc = "0.162.0"
 regex = "1.13.2"
 ropey = "1.6.1"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 tokio = { version = "1.54.1", features = ["full"] }
 
 [dev-dependencies]
