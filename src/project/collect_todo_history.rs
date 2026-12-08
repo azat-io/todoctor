@@ -175,9 +175,9 @@ async fn read_history_file(
         match reader.read_file(commit, path).await {
             Ok(content) => return Ok(content),
             Err(error) => {
-                // A failed request may leave the protocol out of sync. Drop
-                // (and kill) this child and use the original reader from now
-                // on, including on Git versions that do not support -Z.
+                // After an error the protocol may be out of sync. Drop (and
+                // kill) this child and use the original reader from now on,
+                // including on Git versions that do not support -Z.
                 eprintln!(
                     "Warning: Git batch reader failed; using git show: {}",
                     error
@@ -193,18 +193,18 @@ async fn read_history_file(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::Stdio;
+    use tokio::process::Command;
 
     #[tokio::test]
-    async fn falls_back_to_git_show_after_a_batch_error() {
+    async fn keeps_the_batch_reader_for_paths_without_text() {
         let mut reader = Some(GitBatchReader::new().unwrap());
-        // A tree is not a source blob, so the batch reader rejects it. The
-        // fallback must still return the original `git show` result.
-        let expected = get_file_by_commit("HEAD", "src").await.unwrap();
+        // A tree is not a file: there is no text, but no error either.
         assert_eq!(
             read_history_file(&mut reader, "HEAD", "src").await.unwrap(),
-            Some(expected)
+            None
         );
-        assert!(reader.is_none());
+        assert!(reader.is_some());
 
         let expected = get_file_by_commit("HEAD", "Cargo.toml").await.unwrap();
         assert_eq!(
@@ -213,6 +213,29 @@ mod tests {
                 .unwrap(),
             Some(expected)
         );
-        assert!(reader.is_none());
+        assert!(reader.is_some());
+    }
+
+    #[tokio::test]
+    async fn falls_back_to_git_show_after_a_batch_error() {
+        // Git exits on the unknown option, as a Git without `cat-file -Z`
+        // does, so the batch read fails.
+        let mut command = Command::new("git");
+        command
+            .arg("--todoctor-unknown-option")
+            .stderr(Stdio::null());
+        let mut reader = Some(GitBatchReader::spawn(command).unwrap());
+
+        let expected = get_file_by_commit("HEAD", "Cargo.toml").await.unwrap();
+        // The first read fails over to `git show`, the next ones use it.
+        for _ in 0..2 {
+            assert_eq!(
+                read_history_file(&mut reader, "HEAD", "Cargo.toml")
+                    .await
+                    .unwrap(),
+                Some(expected.clone())
+            );
+            assert!(reader.is_none());
+        }
     }
 }

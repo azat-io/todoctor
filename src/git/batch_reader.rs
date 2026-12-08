@@ -16,7 +16,7 @@ impl GitBatchReader {
         Self::spawn(Command::new("git"))
     }
 
-    fn spawn(mut command: Command) -> io::Result<Self> {
+    pub(crate) fn spawn(mut command: Command) -> io::Result<Self> {
         // -Z frames both requests and responses with NUL, including missing
         // responses that echo paths containing whitespace or newlines.
         let mut child = command
@@ -36,6 +36,14 @@ impl GitBatchReader {
         })
     }
 
+    /// Reads the text of `path` as it was in `commit`.
+    ///
+    /// Returns `Ok(None)` when there is no text to read: the path is missing,
+    /// is not a file, or the file is not valid UTF-8. The whole response is
+    /// read in these cases, so the reader can be used again.
+    ///
+    /// An error means the state of the protocol is unknown. Do not use the
+    /// reader after it: drop it, or close it to see how Git exited.
     pub async fn read_file(
         &mut self,
         commit: &str,
@@ -56,7 +64,12 @@ impl GitBatchReader {
     }
 
     pub async fn close(mut self) -> io::Result<()> {
+        // Closing stdin tells Git to exit. Stdout is closed too: after an
+        // error, a response may still be unread, and Git would block on
+        // writing it while this wait blocks on Git. With stdout closed, the
+        // write fails and Git exits with an error, which is reported below.
         drop(self.stdin);
+        drop(self.stdout);
         let status = self.child.wait().await?;
         if !status.success() {
             return Err(io::Error::other(format!(
@@ -88,7 +101,7 @@ async fn read_response(
     }
 
     let fields: Vec<_> = header.split_whitespace().collect();
-    if fields.len() != 3 || fields[1] != "blob" {
+    if fields.len() != 3 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             format!("Unexpected Git batch header: {}", header),
@@ -98,21 +111,46 @@ async fn read_response(
         .parse()
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
 
+    if fields[1] != "blob" {
+        // A tree or another object that is not a file. Skip its content, so
+        // the next response is read from its start.
+        let skipped = tokio::io::copy_buf(
+            &mut (&mut *stdout).take(size as u64),
+            &mut tokio::io::sink(),
+        )
+        .await?;
+        if skipped != size as u64 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "Git batch reader closed before sending the whole object",
+            ));
+        }
+        read_terminator(stdout).await?;
+        return Ok(None);
+    }
+
     let mut content = Vec::new();
     content.try_reserve_exact(size).map_err(io::Error::other)?;
     content.resize(size, 0);
     stdout.read_exact(&mut content).await?;
+    read_terminator(stdout).await?;
 
+    // Text that is not UTF-8 is not read, as with the `git show` fallback,
+    // whose output exec() fails to turn into a String. The response has been
+    // read in full, so the reader stays usable.
+    Ok(String::from_utf8(content).ok())
+}
+
+async fn read_terminator(
+    stdout: &mut (impl AsyncBufRead + Unpin),
+) -> io::Result<()> {
     if stdout.read_u8().await? != 0 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             "Invalid Git batch content terminator",
         ));
     }
-
-    String::from_utf8(content)
-        .map(Some)
-        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+    Ok(())
 }
 
 #[cfg(test)]
@@ -192,6 +230,8 @@ mod tests {
         std::fs::write(repo.0.join("file.ts"), original).unwrap();
         std::fs::write(repo.0.join("empty.ts"), "").unwrap();
         std::fs::write(repo.0.join("invalid.ts"), [0xff]).unwrap();
+        std::fs::create_dir(repo.0.join("dir")).unwrap();
+        std::fs::write(repo.0.join("dir/nested.ts"), "").unwrap();
         let first = repo.commit();
         std::fs::write(repo.0.join("file.ts"), "// FIXME: changed").unwrap();
         let second = repo.commit();
@@ -218,14 +258,8 @@ mod tests {
         }
         assert_eq!(reader.read_file(&deleted, "file.ts").await.unwrap(), None);
         assert_eq!(reader.read_file(&first, "missing.ts").await.unwrap(), None);
-        assert_eq!(
-            reader
-                .read_file(&first, "invalid.ts")
-                .await
-                .unwrap_err()
-                .kind(),
-            io::ErrorKind::InvalidData
-        );
+        assert_eq!(reader.read_file(&first, "invalid.ts").await.unwrap(), None);
+        assert_eq!(reader.read_file(&first, "dir").await.unwrap(), None);
         assert_eq!(
             reader.read_file(&first, "file.ts").await.unwrap(),
             Some(original.to_string())
@@ -279,14 +313,50 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn closes_without_waiting_for_an_unread_response() {
+        let repo = Repository::new();
+        // Larger than a pipe buffer, so Git cannot write it all and exit.
+        std::fs::write(repo.0.join("large.ts"), "x".repeat(1 << 20)).unwrap();
+        let commit = repo.commit();
+        let mut reader = repo.reader();
+        reader
+            .stdin
+            .write_all(format!("{}:large.ts\0", commit).as_bytes())
+            .await
+            .unwrap();
+
+        let result = tokio::time::timeout(
+            std::time::Duration::from_secs(5),
+            reader.close(),
+        )
+        .await
+        .expect("closing with an unread response must not hang");
+        assert!(result.is_err());
+    }
+
+    #[tokio::test]
+    async fn skips_objects_without_text() {
+        let mut stream =
+            &b"a tree 3\0abc\0b blob 2\0\xff\xfe\0c blob 2\0ok\0"[..];
+        assert_eq!(read_response(&mut stream).await.unwrap(), None);
+        assert_eq!(read_response(&mut stream).await.unwrap(), None);
+        assert_eq!(
+            read_response(&mut stream).await.unwrap(),
+            Some("ok".to_string())
+        );
+        assert!(stream.is_empty());
+    }
+
+    #[tokio::test]
     async fn rejects_truncated_or_malformed_responses() {
         for response in [
             &b""[..],
             &b"unterminated header"[..],
             &b"hash blob nope\0"[..],
-            &b"hash tree 0\0\0"[..],
             &b"hash blob 5\0abc"[..],
             &b"hash blob 3\0abc\n"[..],
+            &b"hash tree 5\0abc"[..],
+            &b"hash tree 3\0abc\n"[..],
         ] {
             assert!(read_response(&mut &response[..]).await.is_err());
         }
