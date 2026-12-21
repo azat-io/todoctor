@@ -107,6 +107,9 @@ importers:
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(jiti@2.7.0)
+      gh-theme-images:
+        specifier: ^1.0.0
+        version: 1.0.0
       html-minifier-terser:
         specifier: ^7.2.0
         version: 7.2.0
@@ -2643,6 +2646,11 @@ packages:
 
   get-tsconfig@4.14.7:
     resolution: {integrity: sha512-uT5DTS9DxGH3MRSl+tqgUAeHHOG9eiJQQS6U3fWoP3W2o3qeo8EZTGXVy97+/0RGZTykasxCr2coaVs/vGsujA==}
+
+  gh-theme-images@1.0.0:
+    resolution: {integrity: sha512-CHAeQkPPBJaRzxC5X7jgXOXsZLiJEgFVSqX0N8GzxIjL8lzSplKpixzw8dg+OS/XZWsPwcgFsv7Ulf/iEtmMRw==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
 
   giget@1.2.5:
     resolution: {integrity: sha512-r1ekGw/Bgpi3HLV3h1MRBIlSAdHoIMklpaQ3OQLFcRw9PwAj2rqigvIbg+dBUI51OxVI2jsEtDywDBjSiuf7Ug==}
@@ -7122,6 +7130,8 @@ snapshots:
   get-tsconfig@4.14.7:
     dependencies:
       resolve-pkg-maps: 1.0.0
+
+  gh-theme-images@1.0.0: {}
 
   giget@1.2.5:
     dependencies:
